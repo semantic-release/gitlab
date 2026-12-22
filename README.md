@@ -21,7 +21,7 @@ $ npm install @semantic-release/gitlab -D
 
 ## Usage
 
-The plugin can be configured in the [**semantic-release** configuration file](https://github.com/semantic-release/semantic-release/blob/master/docs/usage/configuration.md#configuration):
+The plugin can be configured in the [**semantic-release** configuration file](https://semantic-release.org/usage/configuration/):
 
 ```json
 {
@@ -54,9 +54,9 @@ With this example [GitLab releases](https://docs.gitlab.com/user/project/release
 The GitLab authentication configuration is **required** and can be set via
 [environment variables](#environment-variables).
 
-Create a [project access token](https://docs.gitlab.com/user/project/settings/project_access_tokens/), [group access token](https://docs.gitlab.com/user/group/settings/group_access_tokens/), or [personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/) with role _Developer_ (or higher) and the `api` scope and make it available in your CI environment via the `GL_TOKEN` environment variable. If you are using `GL_TOKEN` as the [remote Git repository authentication](https://github.com/semantic-release/semantic-release/blob/master/docs/usage/ci-configuration.md#authentication) it must also have the `write_repository` scope.
+Create a [project access token](https://docs.gitlab.com/user/project/settings/project_access_tokens/), [group access token](https://docs.gitlab.com/user/group/settings/group_access_tokens/), or [personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/) with role _Developer_ (or higher) and the `api` scope and make it available in your CI environment via the `GL_TOKEN` environment variable. If you are using `GL_TOKEN` as the [remote Git repository authentication](https://semantic-release.org/usage/ci-configuration/#authentication) it must also have the `write_repository` scope.
 
-**Note**: When running with [`dryRun`](https://semantic-release.gitbook.io/semantic-release/usage/configuration#dryrun) only `read_repository` scope is required.
+**Note**: When running with [`dryRun`](https://semantic-release.org/usage/configuration/#dryrun) only the `read_repository` and `read_api` scopes are required.
 
 #### Using a CI Job Token
 
