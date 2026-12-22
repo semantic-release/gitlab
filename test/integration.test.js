@@ -76,7 +76,10 @@ test.serial("Publish a release", async (t) => {
     })
     .reply(200);
 
-  const result = await t.context.m.publish({}, { env, nextRelease, options, logger: t.context.logger });
+  const result = await t.context.m.publish(
+    {},
+    { env, cwd: "test/fixtures/files", nextRelease, options, logger: t.context.logger }
+  );
 
   t.is(result.url, `https://gitlab.com/${owner}/${repo}/-/releases/${nextRelease.gitTag}`);
   t.deepEqual(t.context.log.args[0], ["Verify GitLab authentication (%s)", "https://gitlab.com/api/v4"]);
@@ -105,7 +108,10 @@ test.serial("Verify Github auth and release", async (t) => {
     .reply(200);
 
   await t.notThrowsAsync(t.context.m.verifyConditions({}, { env, options, logger: t.context.logger }));
-  const result = await t.context.m.publish({}, { env, options, nextRelease, logger: t.context.logger });
+  const result = await t.context.m.publish(
+    {},
+    { env, cwd: "test/fixtures/files", options, nextRelease, logger: t.context.logger }
+  );
 
   t.is(result.url, `https://gitlab.com/${owner}/${repo}/-/releases/${nextRelease.gitTag}`);
   t.deepEqual(t.context.log.args[0], ["Verify GitLab authentication (%s)", "https://gitlab.com/api/v4"]);
@@ -135,7 +141,13 @@ test.serial("Verify GitLab auth and release with Job Token", async (t) => {
     .reply(200, {});
 
   await t.notThrowsAsync(t.context.m.verifyConditions(pluginConfig, { env, options, logger: t.context.logger }));
-  const result = await t.context.m.publish(pluginConfig, { env, options, nextRelease, logger: t.context.logger });
+  const result = await t.context.m.publish(pluginConfig, {
+    env,
+    cwd: "test/fixtures/files",
+    options,
+    nextRelease,
+    logger: t.context.logger,
+  });
 
   t.is(result.url, `https://gitlab.com/${owner}/${repo}/-/releases/${nextRelease.gitTag}`);
   t.deepEqual(t.context.log.args[0], ["Verify GitLab authentication (%s)", "https://gitlab.com/api/v4"]);

@@ -38,7 +38,13 @@ test.serial("Publish a release", async (t) => {
     })
     .reply(200);
 
-  const result = await publish(pluginConfig, { env, options, nextRelease, logger: t.context.logger });
+  const result = await publish(pluginConfig, {
+    env,
+    cwd: "test/fixtures/files",
+    options,
+    nextRelease,
+    logger: t.context.logger,
+  });
 
   t.is(result.url, `https://gitlab.com/${owner}/${repo}/-/releases/${encodedGitTag}`);
   t.deepEqual(t.context.log.args[0], ["Published GitLab release: %s", nextRelease.gitTag]);
@@ -660,7 +666,13 @@ test.serial("Publish a release with a milestone", async (t) => {
     })
     .reply(200);
 
-  const result = await publish(pluginConfig, { env, options, nextRelease, logger: t.context.logger });
+  const result = await publish(pluginConfig, {
+    env,
+    cwd: "test/fixtures/files",
+    options,
+    nextRelease,
+    logger: t.context.logger,
+  });
 
   t.is(result.url, `https://gitlab.com/${owner}/${repo}/-/releases/${encodedGitTag}`);
   t.deepEqual(t.context.log.args[0], ["Published GitLab release: %s", nextRelease.gitTag]);
@@ -755,7 +767,13 @@ test.serial("Publish a release with missing release notes", async (t) => {
     })
     .reply(200);
 
-  const result = await publish(pluginConfig, { env, options, nextRelease, logger: t.context.logger });
+  const result = await publish(pluginConfig, {
+    env,
+    cwd: "test/fixtures/files",
+    options,
+    nextRelease,
+    logger: t.context.logger,
+  });
 
   t.is(result.url, `https://gitlab.com/${owner}/${repo}/-/releases/${encodedGitTag}`);
   t.deepEqual(t.context.log.args[0], ["Published GitLab release: %s", nextRelease.gitTag]);
@@ -819,7 +837,9 @@ test.serial("Publish a release with error response", async (t) => {
     })
     .reply(499, { message: "Something went wrong" });
 
-  const error = await t.throwsAsync(publish(pluginConfig, { env, options, nextRelease, logger: t.context.logger }));
+  const error = await t.throwsAsync(
+    publish(pluginConfig, { env, cwd: "test/fixtures/files", options, nextRelease, logger: t.context.logger })
+  );
   t.is(error.message, `Response code 499 (Something went wrong)`);
   t.true(gitlab.isDone());
 });
