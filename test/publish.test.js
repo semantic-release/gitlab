@@ -868,3 +868,101 @@ test.serial("Publish a release with templated wildcard path", async (t) => {
   t.true(gitlab.isDone());
   t.true(gitlabUpload.isDone());
 });
+
+const catalogComponents = [
+  { name: "deploy", spec: { inputs: { environment: null } }, component_type: "template" },
+  { name: "lint", spec: { inputs: { stage: { default: "test" } } }, component_type: "template" },
+];
+
+const mockCatalogRelease = (env, encodedProjectPath, nextRelease, isCatalogResource) => {
+  const release = authenticate(env)
+    .post(`/projects/${encodedProjectPath}/releases`, {
+      tag_name: nextRelease.gitTag,
+      description: nextRelease.notes,
+      assets: { links: [] },
+    })
+    .reply(200);
+  const graphql = authenticate(env, { gitlabApiPathPrefix: "/api" })
+    .post("/graphql", (body) => body.variables.fullPath === "test_user/test_repo")
+    .reply(200, { data: { project: { isCatalogResource } } });
+  return [release, graphql];
+};
+
+test.serial("Publish a release to the CI/CD catalog", async (t) => {
+  const cwd = "test/fixtures/catalog";
+  const env = { GITLAB_TOKEN: "gitlab_token" };
+  const nextRelease = { gitHead: "123", gitTag: "v1.0.0", notes: "Test release note body" };
+  const options = { repositoryUrl: "https://gitlab.com/test_user/test_repo.git" };
+  const encodedProjectPath = encodeURIComponent("test_user/test_repo");
+  const catalogUrl = "https://gitlab.com/explore/catalog/test_user/test_repo";
+  const mocks = mockCatalogRelease(env, encodedProjectPath, nextRelease, true);
+  const catalog = authenticate(env)
+    .post(`/projects/${encodedProjectPath}/catalog/publish`, {
+      version: nextRelease.gitTag,
+      metadata: { components: catalogComponents },
+    })
+    .reply(201, { catalog_url: catalogUrl });
+
+  await publish({}, { env, cwd, options, nextRelease, logger: t.context.logger });
+
+  t.deepEqual(t.context.log.args[1], [
+    "Published release %s to the GitLab CI/CD catalog: %s",
+    nextRelease.gitTag,
+    catalogUrl,
+  ]);
+  t.true(mocks.every((mock) => mock.isDone()));
+  t.true(catalog.isDone());
+});
+
+test.serial("Do not publish to the CI/CD catalog if the project is not a catalog project", async (t) => {
+  const cwd = "test/fixtures/catalog";
+  const env = { GITLAB_TOKEN: "gitlab_token" };
+  const nextRelease = { gitHead: "123", gitTag: "v1.0.0", notes: "Test release note body" };
+  const options = { repositoryUrl: "https://gitlab.com/test_user/test_repo.git" };
+  const mocks = mockCatalogRelease(env, encodeURIComponent("test_user/test_repo"), nextRelease, false);
+
+  await publish({}, { env, cwd, options, nextRelease, logger: t.context.logger });
+
+  t.is(t.context.log.callCount, 1);
+  t.true(mocks.every((mock) => mock.isDone()));
+});
+
+test.serial("Treat an already published CI/CD catalog release as success", async (t) => {
+  const cwd = "test/fixtures/catalog";
+  const env = { GITLAB_TOKEN: "gitlab_token" };
+  const nextRelease = { gitHead: "123", gitTag: "v1.0.0", notes: "Test release note body" };
+  const options = { repositoryUrl: "https://gitlab.com/test_user/test_repo.git" };
+  const encodedProjectPath = encodeURIComponent("test_user/test_repo");
+  const mocks = mockCatalogRelease(env, encodedProjectPath, nextRelease, true);
+  const catalog = authenticate(env)
+    .post(`/projects/${encodedProjectPath}/catalog/publish`)
+    .once()
+    .reply(422, { message: "Release has already been published" });
+
+  await publish({}, { env, cwd, options, nextRelease, logger: t.context.logger });
+
+  t.deepEqual(t.context.log.args[1], [
+    "Release %s is already published to the GitLab CI/CD catalog",
+    nextRelease.gitTag,
+  ]);
+  t.true(mocks.every((mock) => mock.isDone()));
+  t.true(catalog.isDone());
+});
+
+test.serial("Throw if publishing to the CI/CD catalog fails", async (t) => {
+  const cwd = "test/fixtures/catalog";
+  const env = { GITLAB_TOKEN: "gitlab_token" };
+  const nextRelease = { gitHead: "123", gitTag: "v1.0.0", notes: "Test release note body" };
+  const options = { repositoryUrl: "https://gitlab.com/test_user/test_repo.git" };
+  const encodedProjectPath = encodeURIComponent("test_user/test_repo");
+  const mocks = mockCatalogRelease(env, encodedProjectPath, nextRelease, true);
+  const catalog = authenticate(env)
+    .post(`/projects/${encodedProjectPath}/catalog/publish`)
+    .reply(403, { message: "403 Forbidden" });
+
+  const error = await t.throwsAsync(publish({}, { env, cwd, options, nextRelease, logger: t.context.logger }));
+
+  t.is(error.message, "Response code 403 (403 Forbidden)");
+  t.true(mocks.every((mock) => mock.isDone()));
+  t.true(catalog.isDone());
+});

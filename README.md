@@ -47,6 +47,10 @@ The plugin can be configured in the [**semantic-release** configuration file](ht
 
 With this example [GitLab releases](https://docs.gitlab.com/user/project/releases/) will be published to the `https://custom.gitlab.com` instance.
 
+### CI/CD components
+
+If the project is a [CI/CD catalog project](https://docs.gitlab.com/ci/components/#cicd-catalog), the release is also published to the CI/CD catalog after it was created. Components are discovered the same way as `glab repo publish catalog` does it, from `templates/*.yml` and `templates/*/template.yml`. No additional configuration is required.
+
 ## Configuration
 
 ### GitLab authentication
