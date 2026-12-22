@@ -57,15 +57,15 @@ The GitLab authentication configuration is **required** and can be set via [envi
 
 For improved security and least-privilege access, we recommend using a [fine-grained personal access token](https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens/) with only the following required permissions:
 
-| **GitLab resource** | **Permission** | **Required for** |
-| :------------------ | --------------: | :--------------- |
-| **Project** | **Read** | Verify the project exists and check the token permissions via `GET /projects/:id`. |
-| **Release** | **Create** | Publish the release via `POST /projects/:id/releases`. |
-| **Work Item** | **Read** | Find an existing issue when processing `fail`. |
-| **Work Item** | **Create** | Create a failure issue and publish comments on issues or merge requests. |
-| **Markdown Upload** | **Create** | Upload release assets via `POST /projects/:id/uploads`. |
-| **Commit** | **Read** | Retrieve the merge requests associated with commits during the `success` step. |
-| **Merge Request** | **Read** | Retrieve the issues closed by merge requests. |
+| **GitLab resource** | **Permission** | **Required for**                                                                   |
+| :------------------ | -------------: | :--------------------------------------------------------------------------------- |
+| **Project**         |       **Read** | Verify the project exists and check the token permissions via `GET /projects/:id`. |
+| **Release**         |     **Create** | Publish the release via `POST /projects/:id/releases`.                             |
+| **Work Item**       |       **Read** | Find an existing issue when processing `fail`.                                     |
+| **Work Item**       |     **Create** | Create a failure issue and publish comments on issues or merge requests.           |
+| **Markdown Upload** |     **Create** | Upload release assets via `POST /projects/:id/uploads`.                            |
+| **Commit**          |       **Read** | Retrieve the merge requests associated with commits during the `success` step.     |
+| **Merge Request**   |       **Read** | Retrieve the issues closed by merge requests.                                      |
 
 The token must also be available in your CI environment through the `GL_TOKEN` or `GITLAB_TOKEN` environment variable.
 
