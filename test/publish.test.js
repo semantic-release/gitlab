@@ -890,6 +890,7 @@ test.serial("Publish a release with templated wildcard path", async (t) => {
 });
 
 const catalogComponents = [
+  { name: "build", spec: {}, component_type: "template" },
   { name: "deploy", spec: { inputs: { environment: null } }, component_type: "template" },
   { name: "lint", spec: { inputs: { stage: { default: "test" } } }, component_type: "template" },
 ];
@@ -984,5 +985,50 @@ test.serial("Throw if publishing to the CI/CD catalog fails", async (t) => {
 
   t.is(error.message, "Response code 403 (403 Forbidden)");
   t.true(mocks.every((mock) => mock.isDone()));
+  t.true(catalog.isDone());
+});
+
+test.serial("Publish to the CI/CD catalog without the GraphQL check when using a job token", async (t) => {
+  const cwd = "test/fixtures/catalog";
+  const env = { CI_JOB_TOKEN: "job_token" };
+  const nextRelease = { gitHead: "123", gitTag: "v1.0.0", notes: "Test release note body" };
+  const options = { repositoryUrl: "https://gitlab.com/test_user/test_repo.git" };
+  const encodedProjectPath = encodeURIComponent("test_user/test_repo");
+  const catalogUrl = "https://gitlab.com/explore/catalog/test_user/test_repo";
+  const release = authenticate(env, { useJobToken: true }).post(`/projects/${encodedProjectPath}/releases`).reply(200);
+  const catalog = authenticate(env, { useJobToken: true })
+    .post(`/projects/${encodedProjectPath}/catalog/publish`, {
+      version: nextRelease.gitTag,
+      metadata: { components: catalogComponents },
+    })
+    .reply(201, { catalog_url: catalogUrl });
+
+  await publish({ useJobToken: true }, { env, cwd, options, nextRelease, logger: t.context.logger });
+
+  t.deepEqual(t.context.log.args[1], [
+    "Published release %s to the GitLab CI/CD catalog: %s",
+    nextRelease.gitTag,
+    catalogUrl,
+  ]);
+  t.true(release.isDone());
+  t.true(catalog.isDone());
+});
+
+test.serial("Do not fail when using a job token and the project is not a catalog project", async (t) => {
+  const cwd = "test/fixtures/catalog";
+  const env = { CI_JOB_TOKEN: "job_token" };
+  const nextRelease = { gitHead: "123", gitTag: "v1.0.0", notes: "Test release note body" };
+  const options = { repositoryUrl: "https://gitlab.com/test_user/test_repo.git" };
+  const encodedProjectPath = encodeURIComponent("test_user/test_repo");
+  const release = authenticate(env, { useJobToken: true }).post(`/projects/${encodedProjectPath}/releases`).reply(200);
+  const catalog = authenticate(env, { useJobToken: true })
+    .post(`/projects/${encodedProjectPath}/catalog/publish`)
+    .once()
+    .reply(422, { message: "Project is not a catalog resource" });
+
+  await publish({ useJobToken: true }, { env, cwd, options, nextRelease, logger: t.context.logger });
+
+  t.is(t.context.log.callCount, 1);
+  t.true(release.isDone());
   t.true(catalog.isDone());
 });
