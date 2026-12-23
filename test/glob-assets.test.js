@@ -211,3 +211,27 @@ test("Deduplicate resulting files path", async (t) => {
 
   t.is(globbedAssets.length, 1);
 });
+
+test("Label files that share a name with their relative path", async (t) => {
+  const cwd = tempy.directory();
+  await copy(fixtures, path.resolve(cwd, "a"));
+  await copy(fixtures, path.resolve(cwd, "b"));
+
+  for (const assets of [["*/upload.txt"], [{ path: "*/upload.txt", label: "Upload label" }]]) {
+    const globbedAssets = await globAssets({ cwd }, assets);
+
+    t.deepEqual(sortAssets(globbedAssets), [
+      { path: "a/upload.txt", label: "a/upload.txt" },
+      { path: "b/upload.txt", label: "b/upload.txt" },
+    ]);
+  }
+});
+
+test("Keep custom labels of files that share a name", async (t) => {
+  const cwd = tempy.directory();
+  await copy(fixtures, path.resolve(cwd, "a"));
+  await copy(fixtures, path.resolve(cwd, "b"));
+  const globbedAssets = await globAssets({ cwd }, [{ path: "a/upload.txt", label: "First" }, "b/upload.txt"]);
+
+  t.deepEqual(sortAssets(globbedAssets), [{ path: "a/upload.txt", label: "First" }, "b/upload.txt"]);
+});
