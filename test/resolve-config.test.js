@@ -372,8 +372,7 @@ test("Returns default config", (t) => {
 
 test("Returns default config via GitLab CI/CD environment variables", (t) => {
   const gitlabToken = "TOKEN";
-  const CI_PROJECT_URL = "http://ci-host.com/ci-owner/ci-repo";
-  const CI_PROJECT_PATH = "ci-owner/ci-repo";
+  const CI_SERVER_URL = "http://ci-host.com";
   const CI_API_V4_URL = "http://ci-host-api.com/prefix";
 
   t.deepEqual(
@@ -381,7 +380,7 @@ test("Returns default config via GitLab CI/CD environment variables", (t) => {
       {},
       {
         envCi: { service: "gitlab" },
-        env: { GL_TOKEN: gitlabToken, CI_PROJECT_URL, CI_PROJECT_PATH, CI_API_V4_URL },
+        env: { GL_TOKEN: gitlabToken, CI_SERVER_URL, CI_API_V4_URL },
       }
     ),
     {
@@ -400,8 +399,7 @@ test("Returns user config over GitLab CI/CD environment variables", (t) => {
   const assets = ["file.js"];
   const failTitle = "The automated release unfortunately failed!";
   const labels = "bot,release-failed";
-  const CI_PROJECT_URL = "http://ci-host.com/ci-owner/ci-repo";
-  const CI_PROJECT_PATH = "ci-owner/ci-repo";
+  const CI_SERVER_URL = "http://ci-host.com";
   const CI_API_V4_URL = "http://ci-host-api.com/prefix";
 
   t.deepEqual(
@@ -409,7 +407,7 @@ test("Returns user config over GitLab CI/CD environment variables", (t) => {
       { gitlabUrl, gitlabApiPathPrefix, assets, failTitle, labels },
       {
         envCi: { service: "gitlab" },
-        env: { GL_TOKEN: gitlabToken, CI_PROJECT_URL, CI_PROJECT_PATH, CI_API_V4_URL },
+        env: { GL_TOKEN: gitlabToken, CI_SERVER_URL, CI_API_V4_URL },
       }
     ),
     {
@@ -428,8 +426,7 @@ test("Returns user config via environment variables over GitLab CI/CD environmen
   const gitlabToken = "TOKEN";
   const gitlabUrl = "https://host.com";
   const gitlabApiPathPrefix = "/api/prefix";
-  const CI_PROJECT_URL = "http://ci-host.com/ci-owner/ci-repo";
-  const CI_PROJECT_PATH = "ci-owner/ci-repo";
+  const CI_SERVER_URL = "http://ci-host.com";
   const CI_API_V4_URL = "http://ci-host-api.com/prefix";
 
   t.deepEqual(
@@ -441,8 +438,7 @@ test("Returns user config via environment variables over GitLab CI/CD environmen
           GITLAB_TOKEN: gitlabToken,
           GITLAB_URL: gitlabUrl,
           GITLAB_PREFIX: gitlabApiPathPrefix,
-          CI_PROJECT_URL,
-          CI_PROJECT_PATH,
+          CI_SERVER_URL,
           CI_API_V4_URL,
         },
       }
@@ -460,8 +456,7 @@ test("Returns user config via alternative environment variables over GitLab CI/C
   const gitlabToken = "TOKEN";
   const gitlabUrl = "https://host.com";
   const gitlabApiPathPrefix = "/api/prefix";
-  const CI_PROJECT_URL = "http://ci-host.com/ci-owner/ci-repo";
-  const CI_PROJECT_PATH = "ci-owner/ci-repo";
+  const CI_SERVER_URL = "http://ci-host.com";
   const CI_API_V4_URL = "http://ci-host-api.com/prefix";
 
   t.deepEqual(
@@ -473,8 +468,7 @@ test("Returns user config via alternative environment variables over GitLab CI/C
           GL_TOKEN: gitlabToken,
           GL_URL: gitlabUrl,
           GL_PREFIX: gitlabApiPathPrefix,
-          CI_PROJECT_URL,
-          CI_PROJECT_PATH,
+          CI_SERVER_URL,
           CI_API_V4_URL,
         },
       }
@@ -490,8 +484,7 @@ test("Returns user config via alternative environment variables over GitLab CI/C
 
 test("Ignore GitLab CI/CD environment variables if not running on GitLab CI/CD", (t) => {
   const gitlabToken = "TOKEN";
-  const CI_PROJECT_URL = "http://ci-host.com/owner/repo";
-  const CI_PROJECT_PATH = "ci-owner/ci-repo";
+  const CI_SERVER_URL = "http://ci-host.com";
   const CI_API_V4_URL = "http://ci-host-api.com/prefix";
 
   t.deepEqual(
@@ -499,7 +492,7 @@ test("Ignore GitLab CI/CD environment variables if not running on GitLab CI/CD",
       {},
       {
         envCi: { service: "travis" },
-        env: { GL_TOKEN: gitlabToken, CI_PROJECT_URL, CI_PROJECT_PATH, CI_API_V4_URL },
+        env: { GL_TOKEN: gitlabToken, CI_SERVER_URL, CI_API_V4_URL },
       }
     ),
     {
