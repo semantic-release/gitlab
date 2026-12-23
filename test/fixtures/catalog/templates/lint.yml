@@ -1,0 +1,8 @@
+spec:
+  inputs:
+    stage:
+      default: test
+---
+lint:
+  stage: $[[ inputs.stage ]]
+  script: !reference [.base, script]

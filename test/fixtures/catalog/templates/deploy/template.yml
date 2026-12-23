@@ -1,0 +1,6 @@
+spec:
+  inputs:
+    environment:
+---
+deploy:
+  script: echo deploy
