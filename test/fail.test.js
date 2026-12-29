@@ -1,4 +1,6 @@
 import test from "ava";
+import got from "got";
+import { HttpsProxyAgent } from "hpagent";
 import nock from "nock";
 import { stub } from "sinon";
 import fail from "../lib/fail.js";
@@ -360,4 +362,32 @@ test.serial("Does not post comments when failCommentCondition is set to false", 
   await fail(pluginConfig, { env, options, branch, errors, logger: t.context.logger });
 
   t.true(gitlab.isDone());
+});
+
+test.serial("Send every request through the HTTPS_PROXY agent", async (t) => {
+  const env = { GITLAB_TOKEN: "gitlab_token", HTTPS_PROXY: "http://proxy.test:8443" };
+  const options = { repositoryUrl: "https://gitlab.com/test_user/test_repo.git" };
+  const calls = [];
+  let openIssues = [];
+  const fakeGot = (url, opts) => {
+    calls.push(opts);
+    return { json: async () => openIssues };
+  };
+  const gotGet = stub(got, "get").callsFake(fakeGot);
+  const gotPost = stub(got, "post").callsFake((url, opts) => {
+    calls.push(opts);
+    return { json: async () => ({ id: 1, web_url: "url" }) };
+  });
+  t.teardown(() => {
+    gotGet.restore();
+    gotPost.restore();
+  });
+  const context = { env, options, branch: { name: "main" }, errors: [], logger: t.context.logger };
+
+  await fail({}, context);
+  openIssues = [{ id: 2, iid: 2, project_id: 1, web_url: "url", title: "The automated release is failing 🚨" }];
+  await fail({}, context);
+
+  t.is(calls.length, 4);
+  t.true(calls.every((opts) => opts.agent?.https instanceof HttpsProxyAgent));
 });
